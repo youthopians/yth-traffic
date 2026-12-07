@@ -367,7 +367,11 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(S.boot==='recover') return;
   if(!session){ S.boot='login'; rerender(); return }
-  await start(session.user);
+  // A saved sign-in can expire or be revoked; check it with the server before loading data.
+  let {data:u,error:ue}=await sb.auth.getUser();
+  if(ue||!u||!u.user){ const r=await sb.auth.refreshSession(); if(!r.error&&r.data&&r.data.user){ u={user:r.data.user}; ue=null } }
+  if(ue||!u||!u.user){ try{ await sb.auth.signOut({scope:'local'}) }catch(e){} S.authMsg='Your sign-in expired. Please sign in again.'; S.boot='login'; rerender(); return }
+  await start(u.user);
 }
 let started=false;
 async function start(user){
@@ -1071,7 +1075,7 @@ const PAGES={
 const SUBTITLE={overview:'Where the agency stands today',mywork:'Your tasks, schedule and revisions',projects:'All client, internal and proposal work',tasks:'Every task across the agency',reviews:'Submitted work waiting for a decision',planning:'Who is free on which day, this week and the next four',retainers:'Recurring client commitments, booked first',team:'Roles, talents and time off',reports:'Simple reports you can export',settings:'Team accounts and admin access'};
 
 function AuthScreen({mode}){
-  const [tab,setTab]=useState(mode==='recover'?'recover':'in'); const [f,setF]=useState({name:'',email:'',pw:''}); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState(null);
+  const [tab,setTab]=useState(mode==='recover'?'recover':'in'); const [f,setF]=useState({name:'',email:'',pw:''}); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState(S.authMsg?{ok:false,text:S.authMsg}:null);
   const set=(k,v)=>setF(o=>({...o,[k]:v}));
   async function submit(e){ e.preventDefault(); setMsg(null); setBusy(true);
     try{
@@ -1095,7 +1099,12 @@ function AuthScreen({mode}){
     ${tab==='reset'?html`<button type="button" class="linkish small" style="font-weight:500" onClick=${()=>{setTab('in');setMsg(null)}}>Back to sign in</button>`:''}
   </form></div>`;
 }
-function ClaimScreen(){ const [busy,setBusy]=useState(false);
+function ClaimScreen(){ const [busy,setBusy]=useState(false); const [state,setState]=useState('checking');
+  useEffect(()=>{ (async()=>{ const {data,error}=await sb.rpc('yth_has_owner');
+    if(error){ try{ await sb.auth.signOut({scope:'local'}) }catch(e){} S.authMsg='Your sign-in expired. Please sign in again.'; S.boot='login'; rerender(); return }
+    if(data){ try{ await loadAll() }catch(e){} setState(S.config&&S.config.ownerId?'ok':'noaccess'); rerender() } else setState('claim') })() },[]);
+  if(state==='checking') return html`<div class="boot"><div><div class="label">YTH Project Management</div><p class="muted">Loading your work…</p></div></div>`;
+  if(state==='noaccess') return html`<div class="boot"><div class="panel" style="text-align:left;max-width:520px"><h2>Couldn't load your workspace</h2><p class="muted">You're signed in as <b>${S.me.email}</b>, but the app couldn't read your data. Sign out and sign in again. If it keeps happening, ask the admin to check your account.</p><div class="row"><button class="btn primary" onClick=${signOut}>Sign out and sign in again</button><button class="btn" onClick=${()=>location.reload()}>Reload</button></div></div></div>`;
   async function claim(){ setBusy(true); const {data,error}=await sb.rpc('yth_claim_owner'); if(error||!data){ toast('Someone has already set up this workspace.','err'); setBusy(false); await loadAll(); return } await loadAll(); setBusy(false) }
   return html`<div class="boot"><div class="panel" style="text-align:left;max-width:520px"><h2>Set up the workspace</h2><p class="muted">No one owns this workspace yet. The first person to set it up becomes the owner and administrator. Only do this if you're the Youthopians admin.</p><div class="row"><button class="btn primary" disabled=${busy} onClick=${claim}>Make me the owner</button><button class="btn" onClick=${signOut}>Sign out</button></div></div></div>` }
 
