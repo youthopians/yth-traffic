@@ -223,6 +223,52 @@ tr.click:hover td{background:var(--surface2)}
 body{margin:0}
 .auth{max-width:420px;width:100%}
 .auth .tabs{margin-bottom:4px}
+
+/* ===== Minimal layer: white page, hairlines instead of boxes, quiet chips ===== */
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#F6F7F9;--line:#E9ECF1;--ink:#111827;--muted:#6B7280;--soft:#EEF4FC;--shadow:0 12px 40px rgba(17,24,39,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1115;--surface:#0F1115;--surface2:#171A20;--line:#24282F;--ink:#E7E9EE;--muted:#8B93A1;--soft:#16202E}}
+:root[data-theme="dark"]{--bg:#0F1115;--surface:#0F1115;--surface2:#171A20;--line:#24282F;--ink:#E7E9EE;--muted:#8B93A1;--soft:#16202E}
+h1{font-size:26px;font-weight:600}
+h2{font-size:19px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+.rail{background:var(--bg);padding:24px 14px}
+.brand .mark{width:30px;height:30px;border-radius:6px;font-size:13px}
+.nav button{padding:7px 10px;border-radius:6px;color:var(--muted)}
+.nav button:hover{background:transparent;color:var(--ink)}
+.nav button[aria-current="page"]{background:transparent;color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--blue);border-radius:0}
+.nav .count{background:transparent;color:var(--orange-ink);padding:0}
+.rail-foot{border-top:0}
+.topbar{border-bottom:0;padding-block:22px 10px}
+.content{gap:28px;padding-block:14px 70px}
+.panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
+.panel[style*="border-color"]{border-color:var(--line)!important}
+.tiles{gap:0 28px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.tile{background:transparent;border:0;border-radius:0;padding:6px 0}
+.tile:hover .v{color:var(--accent)}
+.tile .v{font-size:28px;font-weight:600}
+.tile .k{font-size:12.5px}
+.tablewrap{border:0;border-radius:0;background:transparent}
+th{background:transparent;font-family:var(--f-body);font-size:12px;letter-spacing:.04em;font-weight:500;padding:8px 12px 8px 0}
+td{padding:11px 12px 11px 0}
+tr.click:hover td{background:transparent;color:var(--accent)}
+.chip{background:transparent!important;border:0!important;padding:0;font-weight:500;gap:6px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.tag{background:transparent;border-color:var(--line)}
+.notice{background:transparent;border-left-width:2px;border-radius:0;padding:6px 12px}
+.notice.bad,.notice.info{background:transparent}
+.empty{border:0;padding:28px 0;text-align:left}
+.btn{border-radius:6px;font-weight:500}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.primary:hover{filter:none;opacity:.88}
+.modal{border-radius:10px}
+.msg{background:transparent}
+.daystrip .day{border:1px solid var(--line);background:transparent!important}
+.seg{border-color:var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.mobile-nav button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input[type=time]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:8px 10px;min-height:38px}
+.shoot-when{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -326,7 +372,7 @@ function dayRangeText(days){ if(!days.length) return ''; if(days.length===1) ret
 /* ================= state ================= */
 const SB_URL='https://ntkvbyolsbayiqbaskxx.supabase.co', SB_KEY='sb_publishable_6bpHSgm8Q-uepASpx5LATg_kqXmgjch';
 let sb=null, db=null, assetsNs=null, downloadsNs=null;
-const S={boot:'loading',team:{},projects:{},tasks:{},retainers:{},inbox:{},config:{},cap:{},joins:{},loaded:{},me:null,isOwner:false,joinSent:false};
+const S={boot:'loading',team:{},projects:{},tasks:{},retainers:{},inbox:{},config:{},cap:{},joins:{},shoots:{},loaded:{},me:null,isOwner:false,joinSent:false};
 let rerender=()=>{}, openModal=()=>{}, closeModal=()=>{}, toast=()=>{}, go=()=>{};
 const ui={};
 
@@ -379,7 +425,7 @@ async function start(user){
   try{ await loadAll() }catch(e){ S.boot='error'; S.err='Couldn\'t load your workspace: '+(e.message||e); rerender(); return }
   if(started){ rerender(); return } started=true;
   S.boot='ready';
-  sub('team','team'); sub('projects','projects'); sub('tasks','tasks'); sub('retainers','retainers'); sub('inbox','inbox'); sub('adm/v1/cap','cap'); sub('joins','joins');
+  sub('team','team'); sub('projects','projects'); sub('tasks','tasks'); sub('retainers','retainers'); sub('inbox','inbox'); sub('adm/v1/cap','cap'); sub('joins','joins'); sub('shoots','shoots');
   db.doc('config/app').onSnapshot(s=>{S.config=s.exists?s.data():{}; S.isOwner=!!S.config.ownerId&&S.config.ownerId===S.me.id; S.loaded.config=true; rerender()});
   sb.channel('yth-docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
     if(p.eventType==='DELETE'){ const o=p.old||{}; if(o.collection){ colMap(o.collection).delete(o.id); emit(o.collection) } }
@@ -429,6 +475,7 @@ function buildBookings(from,to,opts={}){
   const P={}; teamArr().forEach(m=>{P[m.id]={}});
   const cell=(pid,d)=>{const p=P[pid]; if(!p) return null; return p[d]||(p[d]={tasks:[],ret:[],off:null})};
   let tasks=tasksArr(); if(opts.exclude) tasks=tasks.filter(t=>t.id!==opts.exclude); if(opts.extra) tasks=tasks.concat(opts.extra);
+  tasks=tasks.concat(shootsArr().filter(x=>shootBooks(x)&&x.id!==opts.excludeShoot).map(shootAsTask));
   for(const t of tasks){ if(!ACTIVE.has(t.status)) continue; const days=bookedDays(t).filter(d=>d>=from&&d<=to); if(!days.length) continue; for(const pid of peopleOf(t)) for(const d of days){ const c=cell(pid,d); if(c) c.tasks.push(t) } }
   for(const [rid,r] of Object.entries(S.retainers)){ if(r.status!=='Active') continue;
     for(const due of cycles(r,from,addDays(to,45))){ if(tasks.some(t=>t.retainerId===rid&&t.cycle===due)) continue;
@@ -688,7 +735,7 @@ function TaskDetail({id}){
       </div>
     </div><//>`;
 }
-const openTask=id=>openModal(html`<${TaskDetail} id=${id}/>`);
+const openTask=id=>String(id).startsWith('shoot:')?openShoot(String(id).slice(6)):openModal(html`<${TaskDetail} id=${id}/>`);
 
 /* ================= task table ================= */
 function TaskTable({tasks,showProject=true,showPeople=true,empty}){
@@ -724,13 +771,15 @@ function Overview(){
   if(unassigned.length) gaps.push([`${plural(unassigned.length,'open task')} ${unassigned.length>1?'have':'has'} no one assigned.`,()=>go('tasks',{filter:{people:'_none'}})]);
   if(nodate.length) gaps.push([`${plural(nodate.length,'open task')} ${nodate.length>1?'have':'has'} no date, so ${nodate.length>1?'they don\'t':'it doesn\'t'} show in availability.`,()=>go('tasks',{filter:{nodate:true}})]);
   if(noTal.length) gaps.push([`${plural(noTal.length,'person')} ${noTal.length>1?'have':'has'} no talents listed: ${noTal.map(m=>m.name).join(', ')}.`,()=>go('team')]);
-  const FreeList=({d})=>{const f=freeOn(d); return f.length?html`<div class="row" style="gap:4px">${f.map(x=>html`<span class=${'chip '+(x.h>=DAY_H?'av-free':'av-part')}>${x.m.name} · ${x.h>=DAY_H?'all day':x.h+'h free'}</span>`)}</div>`:html`<span class="small muted">Everyone is fully booked.</span>`};
+  const FreeList=({d})=>{const f=freeOn(d); return f.length?html`<div class="row" style="gap:6px 16px">${f.map(x=>html`<span class=${'chip '+(x.h>=DAY_H?'av-free':'av-part')}>${x.m.name} · ${x.h>=DAY_H?'all day':x.h+'h free'}</span>`)}</div>`:html`<span class="small muted">Everyone is fully booked.</span>`};
   return html`
     <div class="tiles">${tiles.map(([k,v,fn,cls])=>html`<button class=${'tile '+cls} onClick=${fn}><span class="v">${v}</span><span class="k">${k}</span></button>`)}</div>
     ${gaps.length?html`<div class="notice info"><b>To keep availability accurate</b><ul>${gaps.map(([t,fn])=>html`<li><button class="linkish" style="font-weight:500" onClick=${fn}>${t}</button></li>`)}</ul></div>`:''}
     <div class="cols">
       <div class="panel"><div class="panel-head"><h3>Who's free</h3><button class="btn sm" onClick=${()=>go('planning')}>Open availability</button></div>
         <div class="stack" style="gap:8px"><div class="label">${d1===t0?'Today':fmtDay(d1)}</div><${FreeList} d=${d1}/><div class="label">${fmtDay(d2)}</div><${FreeList} d=${d2}/></div></div>
+      <div class="panel"><div class="panel-head"><h3>Next shoots</h3><button class="btn sm" onClick=${()=>go('productions')}>Productions</button></div>
+        ${(()=>{ const ns=shootsArr().filter(x=>shootBooks(x)&&(x.endDate||x.date)>=t0).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,6); return ns.length?html`<div class="list">${ns.map(x=>html`<div class="li"><div><button class="linkish" onClick=${()=>openShoot(x.id)}>${x.title}</button><div class="small muted">${fmtDay(x.date)}${x.callTime?' · call '+x.callTime:''}${x.location?' · '+x.location:''}</div><div class="small muted">${crewText(x)||'No crew yet'}</div></div><${ShootSt} s=${x.status}/></div>`)}</div>`:html`<p class="small muted">No shoots planned. <button class="linkish" style="font-weight:500" onClick=${()=>openModal(html`<${ShootForm}/>`)}>Add one</button></p>` })()}</div>
       <div class="panel"><div class="panel-head"><h3>Most booked</h3><span class="small muted">Next 10 working days (80h)</span></div>
         ${busiest.length?html`<div class="list">${busiest.map(x=>html`<div class="li"><div><div class="main-t">${x.m.name}</div><div class="small muted">${plural(x.full,'full day')}</div></div><div class="row" style="gap:6px"><span class="num small">${Math.round(x.hrs)}h booked</span>${x.dbl?html`<span class="chip av-double">${plural(x.dbl,'overbooked day')}</span>`:''}</div></div>`)}</div>`:html`<${EmptyState} text="No one is booked in the next two weeks."/>`}</div>
       <div class="panel"><div class="panel-head"><h3>Conflicts to resolve</h3></div>
@@ -856,6 +905,7 @@ function MyWork(){
   const B=buildBookings(today(),getWeeks()[1].end); const days=[]; {let d=today(); while(days.length<7){ if(isWorkday(d)) days.push(d); d=addDays(d,1) }}
   const groups=[['Needs your action',sortTasks(T.filter(t=>t.status==='Needs Revision'||isOverdue(t)&&ACTIVE.has(t.status))),'Revisions requested or overdue'],['Due soon',sortTasks(T.filter(t=>dueSoon(t,3)&&ACTIVE.has(t.status)&&t.status!=='Needs Revision')),'Next 3 days'],['Ongoing',sortTasks(T.filter(t=>(t.status==='Ongoing'||t.status==='Blocked')&&!dueSoon(t,3)&&!isOverdue(t))),''],['To do',sortTasks(T.filter(t=>t.status==='To Do'&&!dueSoon(t,3)&&!isOverdue(t))),''],['Submitted for review',sortTasks(T.filter(t=>t.status==='Ready for Review')),''],['Completed',sortTasks(T.filter(t=>t.status==='Done')).reverse().slice(0,15),'Most recent']];
   return html`<div class="panel"><div class="label">Your schedule</div><div class="daystrip">${days.map(d=>{const c=getCell(B,ui.myId,d); const s=dayStatus(c); return html`<div class=${'day '+AV[s].cls}><b>${fmtDay(d)}</b><span class="small">${s==='free'?'Free all day':s==='off'?c.off:`${freeH(c)}h free · `+cellItems(c).slice(0,2).join(', ')}</span></div>`})}</div></div>
+    ${(()=>{ const mineS=shootsArr().filter(x=>(x.crewIds||[]).includes(ui.myId)&&shootBooks(x)&&(x.endDate||x.date)>=today()).sort((a,b)=>String(a.date).localeCompare(String(b.date))); return mineS.length?html`<div class="stack" style="gap:8px"><div class="row" style="gap:8px"><h2>Your shoots</h2><span class="muted small">${mineS.length}</span></div><${ShootTable} list=${mineS}/></div>`:'' })()}
     ${toReview.length?html`<div class="panel" style="border-color:var(--orange)"><div class="panel-head"><h3>Waiting for your review</h3></div><${TaskTable} tasks=${toReview}/></div>`:''}
     ${!T.length?html`<${EmptyState} text="No tasks assigned to you yet."/>`:''}
     ${groups.filter(g=>g[1].length).map(([title,list,sub])=>html`<div class="stack" style="gap:8px"><div class="row" style="gap:8px"><h2>${title}</h2><span class="muted small">${list.length}${sub?' · '+sub:''}</span></div><${TaskTable} tasks=${list} showPeople=${false}/></div>`)}`;
@@ -1026,6 +1076,96 @@ function Reports(){
 }
 
 /* ---- access ---- */
+
+/* ================= productions: shoots ================= */
+const SHOOT_ST=['Planned','Confirmed','Shot','Footage backed up','In edit','Delivered','Cancelled'];
+const SHOOT_CLS={'Planned':'st-todo','Confirmed':'st-ongoing','Shot':'st-review','Footage backed up':'st-review','In edit':'st-revision','Delivered':'st-done','Cancelled':'st-blocked'};
+const SHOOT_VIEWS=[['upcoming','Upcoming',x=>['Planned','Confirmed'].includes(x.status)],['post','In post',x=>['Shot','Footage backed up','In edit'].includes(x.status)],['done','Delivered',x=>['Delivered','Cancelled'].includes(x.status)],['all','All',()=>true]];
+const shootsArr=()=>Object.entries(S.shoots||{}).map(([id,x])=>({...x,id}));
+function shootDays(x){ if(!x.date) return []; const e=x.endDate&&x.endDate>x.date?x.endDate:x.date; const out=[]; let d=x.date,g=0; while(d<=e&&g++<60){ out.push(d); d=addDays(d,1) } return out }
+const shootBooks=x=>['Planned','Confirmed'].includes(x.status);
+const shootAsTask=x=>({id:'shoot:'+x.id,name:'Shoot: '+x.title,projectId:x.projectId,start:x.date,due:x.endDate||x.date,hoursPerDay:DAY_H,assigneeIds:x.crewIds||[],status:'To Do',isShoot:true});
+const shootLate=x=>shootBooks(x)&&(x.endDate||x.date)<today();
+const crewText=x=>[...(x.crewIds||[]).map(tName),x.externalCrew].filter(Boolean).join(', ');
+const ShootSt=({s})=>html`<span class=${'chip '+(SHOOT_CLS[s]||'st-todo')}>${s}</span>`;
+const openShoot=id=>openModal(html`<${ShootDetail} id=${id}/>`);
+function FootageLink({v}){ if(!v) return html`<span class="muted">—</span>`; const u=safeUrl(v); return u?html`<a href=${u} target="_blank" rel="noopener" onClick=${e=>e.stopPropagation()}>${v.replace(/^https?:\/\//,'').slice(0,34)}</a>`:html`<span>${v}</span>` }
+
+function ShootForm({shoot,defaults}){
+  const editing=!!shoot;
+  const [f,setF]=useState(shoot?clone(shoot):{title:'',projectId:defaults?.projectId||'',date:defaults?.date||'',endDate:'',callTime:'',location:'',crewIds:defaults?.crewIds||[],externalCrew:'',status:'Planned',footage:'',notes:''});
+  const [busy,setBusy]=useState(false); const set=(k,v)=>setF(o=>({...o,[k]:v}));
+  const days=shootDays(f).filter(d=>d>=today());
+  const B=buildBookings(today(),maxS(f.endDate||f.date||today(),today()),{excludeShoot:shoot?.id});
+  const crewSkill=m=>['cinematography','photography','video_editing','production_coordination','lighting','creative_direction'].some(k=>hasSkill(m,k));
+  const opts=teamArr().map(m=>{ const av=days.length?availability(B,m.id,days,DAY_H):null;
+    return {id:m.id,label:m.name,cls:av?AV[av.st].cls+'-pick':'',title:av?(av.st==='free'?'Free on the shoot day':conflictText(m.name,av)):'',av,rel:crewSkill(m)} }).sort((a,b)=>b.rel-a.rel);
+  const conf=opts.filter(o=>(f.crewIds||[]).includes(o.id)&&o.av&&o.av.st!=='free').map(o=>conflictText(o.label,o.av));
+  const projects=projArr().filter(p=>p.status!=='Archived'||p.id===f.projectId).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  async function save(){ if(!f.title.trim()){toast('Give the shoot a name.','err');return} if(!f.date){toast('Add the shoot date.','err');return}
+    setBusy(true); const id=shoot?.id||uid();
+    const doc={title:f.title.trim(),projectId:f.projectId||null,date:f.date,endDate:f.endDate&&f.endDate>f.date?f.endDate:'',callTime:f.callTime||'',location:(f.location||'').trim(),crewIds:f.crewIds||[],externalCrew:(f.externalCrew||'').trim(),status:f.status||'Planned',footage:(f.footage||'').trim(),notes:f.notes||'',createdAt:shoot?.createdAt||nowISO(),createdBy:shoot?.createdBy||ui.myId||null,updatedAt:nowISO(),history:[...(shoot?.history||[]),hist(editing?'Shoot updated':'Shoot added')]};
+    try{ await dbSet('shoots/'+id,doc);
+      const msg=`Shoot: ${doc.title} · ${dayRangeText(shootDays(doc))}${doc.callTime?' · call '+doc.callTime:''}${doc.location?' · '+doc.location:''}`;
+      doc.crewIds.filter(p=>!(shoot?.crewIds||[]).includes(p)).forEach(p=>notify(p,msg,null));
+      if(editing&&(shoot.date!==doc.date||shoot.callTime!==doc.callTime||shoot.location!==doc.location)) doc.crewIds.filter(p=>(shoot.crewIds||[]).includes(p)).forEach(p=>notify(p,'Shoot changed — '+msg,null));
+      toast(editing?'Shoot saved':'Shoot added'); closeModal() }catch(e){} setBusy(false) }
+  return html`<${Modal} title=${editing?'Edit shoot':'New shoot'} wide><div class="stack">
+    <div class="grid2"><${Field} label="Shoot"><input type="text" value=${f.title} onInput=${e=>set('title',e.target.value)} placeholder="e.g. Kuriftu 20th anniversary"/><//>
+      <${Field} label="Project"><select value=${f.projectId||''} onChange=${e=>set('projectId',e.target.value)}><option value="">No project</option>${projects.map(p=>html`<option value=${p.id} selected=${p.id===f.projectId}>${p.name}</option>`)}</select><//></div>
+    <div class="grid3"><${Field} label="Date"><input type="date" value=${f.date} onInput=${e=>set('date',e.target.value)}/><//>
+      <${Field} label="Last day" hint="if more than one day"><input type="date" value=${f.endDate||''} min=${f.date||''} onInput=${e=>set('endDate',e.target.value)}/><//>
+      <${Field} label="Call time"><input type="time" value=${f.callTime||''} onInput=${e=>set('callTime',e.target.value)}/><//></div>
+    <${Field} label="Location"><input type="text" value=${f.location||''} onInput=${e=>set('location',e.target.value)} placeholder="e.g. Kuriftu African Village"/><//>
+    <${FieldBox} label="Crew" hint=${days.length?'green = free that day; the shoot blocks their full day':'add a date to see who is free'}>
+      <${MultiPick} options=${opts} value=${f.crewIds||[]} onChange=${v=>set('crewIds',v)} render=${o=>html`${o.label}${o.av&&o.av.st!=='free'?html` <span class="small">· ${o.av.st==='off'?'time off':'busy'}</span>`:''}`}/><//>
+    ${conf.length?html`<div class="notice"><b>Check before saving</b><ul>${conf.map(c=>html`<li>${c}</li>`)}</ul></div>`:''}
+    <${Field} label="Freelance crew" hint="names and roles, if any"><input type="text" value=${f.externalCrew||''} onInput=${e=>set('externalCrew',e.target.value)} placeholder="e.g. Abel (gaffer), Sara (makeup)"/><//>
+    <div class="grid2"><${Field} label="Status"><select value=${f.status} onChange=${e=>set('status',e.target.value)}>${SHOOT_ST.map(x=>html`<option value=${x} selected=${x===f.status}>${x}</option>`)}</select><//>
+      <${Field} label="Footage" hint="drive name or folder link"><input type="text" value=${f.footage||''} onInput=${e=>set('footage',e.target.value)} placeholder="e.g. Extreme Pro / Kuriftu 20th"/><//></div>
+    <${Field} label="Notes"><textarea value=${f.notes||''} onInput=${e=>set('notes',e.target.value)} placeholder="Shot list, contacts, kit, permits"></textarea><//>
+    <div class="row"><button class="btn primary" disabled=${busy} onClick=${save}>${editing?'Save shoot':'Add shoot'}</button><button class="btn" onClick=${closeModal}>Cancel</button></div>
+  </div><//>` }
+
+function ShootDetail({id}){ const [sure,setSure]=useState(false); const s=S.shoots[id];
+  if(!s) return html`<${Modal} title="Shoot"><p class="muted">This shoot was removed.</p><//>`;
+  const sh={...s,id};
+  async function setStatus(st){ try{ await dbSet('shoots/'+id,{...clone(s),status:st,updatedAt:nowISO(),history:[...(s.history||[]),hist('Status: '+st)]}); toast('Moved to '+st) }catch(e){} }
+  async function del(){ try{ await dbDel('shoots/'+id); toast('Shoot deleted'); closeModal() }catch(e){} }
+  return html`<${Modal} title=${s.title}><div class="stack">
+    <dl class="kv"><dt>Status</dt><dd><${ShootSt} s=${s.status}/>${shootLate(sh)?html` <span class="small due-over">date passed, update the status</span>`:''}</dd>
+      <dt>When</dt><dd>${dayRangeText(shootDays(sh))}${s.callTime?' · call '+s.callTime:''}</dd>
+      <dt>Where</dt><dd>${s.location||'—'}</dd>
+      <dt>Project</dt><dd>${s.projectId?html`<button class="linkish" onClick=${()=>{closeModal();go('project',{id:s.projectId})}}>${pName(s.projectId)}</button>`:'—'}</dd>
+      <dt>Crew</dt><dd>${crewText(s)||'—'}</dd>
+      <dt>Footage</dt><dd><${FootageLink} v=${s.footage}/></dd>
+      ${s.notes?html`<dt>Notes</dt><dd class="pre">${s.notes}</dd>`:''}</dl>
+    ${ui.isAdmin?html`<div class="stack" style="gap:8px"><div class="label">Move to</div><div class="picks">${SHOOT_ST.filter(x=>x!==s.status).map(x=>html`<button class="pick" onClick=${()=>setStatus(x)}>${x}</button>`)}</div></div>
+      <div class="row"><button class="btn" onClick=${()=>openModal(html`<${ShootForm} shoot=${sh}/>`)}>Edit</button>
+        <button class="btn" onClick=${()=>openModal(html`<${TaskForm} defaults=${{projectId:s.projectId||'',assigneeIds:[]}}/>`)}>Add an edit task</button>
+        ${sure?html`<button class="btn danger" onClick=${del}>Yes, delete this shoot</button><button class="btn ghost" onClick=${()=>setSure(false)}>Keep</button>`:html`<button class="btn ghost" onClick=${()=>setSure(true)}>Delete</button>`}</div>`:''}
+    ${(s.history||[]).length?html`<details class="small muted"><summary>History</summary>${s.history.slice().reverse().map(h=>html`<div>${fmtTS(h.at)} · ${h.by?tName(h.by):'Admin'} · ${h.text}</div>`)}</details>`:''}
+  </div><//>` }
+
+function ShootTable({list}){
+  return html`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Shoot</th><th>Location</th><th>Crew</th><th>Status</th><th>Footage</th></tr></thead><tbody>
+    ${list.map(x=>html`<tr class="click" onClick=${()=>openShoot(x.id)}>
+      <td class="num shoot-when">${fmtDay(x.date)}${x.endDate?' – '+fmtD(x.endDate):''}${x.callTime?html`<div class="small muted">Call ${x.callTime}</div>`:''}</td>
+      <td><b>${x.title}</b>${x.projectId?html`<div class="small muted">${pName(x.projectId)}</div>`:''}</td>
+      <td>${x.location||html`<span class="muted">—</span>`}</td>
+      <td>${crewText(x)||html`<span class="muted">No crew yet</span>`}</td>
+      <td><${ShootSt} s=${x.status}/>${shootLate(x)?html`<div class="small due-over">Date passed</div>`:''}</td>
+      <td class="small"><${FootageLink} v=${x.footage}/></td></tr>`)}
+  </tbody></table></div>` }
+
+function Productions(){ const [view,setView]=useState('upcoming'); const [mine,setMine]=useState(false);
+  let all=shootsArr(); if(mine) all=all.filter(x=>(x.crewIds||[]).includes(ui.myId));
+  const fn=SHOOT_VIEWS.find(v=>v[0]===view)[2];
+  const list=all.filter(fn).sort((a,b)=>view==='upcoming'?String(a.date).localeCompare(String(b.date))||String(a.callTime).localeCompare(String(b.callTime)):String(b.date).localeCompare(String(a.date)));
+  return html`<div class="row between"><div class="seg" role="group" aria-label="Show">${SHOOT_VIEWS.map(([k,l,f2])=>html`<button aria-pressed=${view===k} onClick=${()=>setView(k)}>${l} <span class="small" style="opacity:.6">${all.filter(f2).length}</span></button>`)}</div>
+      ${ui.myId?html`<label class="check"><input type="checkbox" checked=${mine} onChange=${e=>setMine(e.target.checked)}/> Only shoots I'm on</label>`:''}</div>
+    ${list.length?html`<${ShootTable} list=${list}/>`:html`<${EmptyState} text=${view==='upcoming'?'No shoots planned.':'Nothing here yet.'} action=${ui.isAdmin&&view==='upcoming'?html`<button class="btn primary" onClick=${()=>openModal(html`<${ShootForm}/>`)}>Add a shoot</button>`:''}/>`}`; }
+
 function Settings(){
   const linkedIds=Object.values(S.team).map(m=>m.userId).filter(Boolean);
   const pending=Object.keys(S.joins||{}).filter(id=>!linkedIds.includes(id)&&id!==S.me.id);
@@ -1065,6 +1205,7 @@ const PAGES={
   projects:{label:'Projects',comp:Projects,admin:true,action:['New project',()=>openModal(html`<${ProjectForm}/>`)]},
   tasks:{label:'Tasks',comp:Tasks,admin:true,action:['New task',()=>openModal(html`<${TaskForm}/>`)]},
   reviews:{label:'Reviews',comp:Reviews},
+  productions:{label:'Productions',comp:Productions,action:['New shoot',()=>openModal(html`<${ShootForm}/>`)]},
   planning:{label:'Availability',admin:true,comp:Planning,group:'plan',action:['New task',()=>openModal(html`<${TaskForm}/>`)]},
   retainers:{label:'Retainers',admin:true,comp:Retainers,group:'plan',action:['New retainer',()=>openModal(html`<${RetainerForm}/>`)]},
   team:{label:'Team',admin:true,comp:Team,group:'plan',action:['Add a person',()=>openModal(html`<${TeamForm}/>`)]},
@@ -1072,7 +1213,7 @@ const PAGES={
   settings:{label:'Access',admin:true,comp:Settings,group:'plan'},
   project:{label:'Project',comp:ProjectPage,hidden:true},
 };
-const SUBTITLE={overview:'Where the agency stands today',mywork:'Your tasks, schedule and revisions',projects:'All client, internal and proposal work',tasks:'Every task across the agency',reviews:'Submitted work waiting for a decision',planning:'Who is free on which day, this week and the next four',retainers:'Recurring client commitments, booked first',team:'Roles, talents and time off',reports:'Simple reports you can export',settings:'Team accounts and admin access'};
+const SUBTITLE={overview:'Where the agency stands today',mywork:'Your tasks, schedule and revisions',projects:'All client, internal and proposal work',tasks:'Every task across the agency',reviews:'Submitted work waiting for a decision',productions:'Shoots: when, where, who, and where the footage is',planning:'Who is free on which day, this week and the next four',retainers:'Recurring client commitments, booked first',team:'Roles, talents and time off',reports:'Simple reports you can export',settings:'Team accounts and admin access'};
 
 function AuthScreen({mode}){
   const [tab,setTab]=useState(mode==='recover'?'recover':'in'); const [f,setF]=useState({name:'',email:'',pw:''}); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState(S.authMsg?{ok:false,text:S.authMsg}:null);
