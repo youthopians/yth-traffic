@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YTH Project Management</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YTH">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -269,6 +277,82 @@ tr.click:hover td{background:transparent;color:var(--accent)}
 .pick.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 input[type=time]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:8px 10px;min-height:38px}
 .shoot-when{white-space:nowrap}
+
+/* ===== Chat and phone app ===== */
+.tabbar{display:none}
+.chat{display:grid;grid-template-columns:300px minmax(0,1fr);height:calc(100vh - 120px);border-top:1px solid var(--line)}
+.content:has(.chat){max-width:none;padding-bottom:0}
+.c-list{overflow-y:auto;padding:14px 14px 20px 0;border-right:1px solid var(--line)}
+.c-list input{margin-bottom:8px}
+.c-sect{padding:18px 0 4px}
+.c-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:11px;align-items:center;width:100%;padding:9px 8px;border-radius:8px}
+.c-row:hover{background:var(--surface2)}
+.c-row[aria-current]{background:var(--soft)}
+.c-row:focus-visible,.c-acts button:focus-visible,.c-ic:focus-visible,.tabbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.c-mark{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:15px;background:var(--surface2);color:var(--ink)}
+.c-mark.k-team{background:#0056B8;color:#fff}.c-mark.k-admins{background:#F4A200;color:#13203A}.c-mark.k-project{border-radius:9px}
+.c-mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.c-mid b,.c-mid span,.c-title b,.c-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.c-mid span,.c-title span{font-weight:400}
+.c-end{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-height:38px}
+.c-new{background:#0056B8;color:#fff;border-radius:20px;font-size:12px;font-weight:700;padding:0 7px;line-height:19px}
+.c-room{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.c-blank{display:grid;place-items:center}
+.c-head{display:flex;align-items:center;gap:11px;padding:10px 4px 10px 18px;border-bottom:1px solid var(--line)}
+.c-title{flex:1;min-width:0;display:flex;flex-direction:column}
+.c-back{all:unset;display:none;cursor:pointer;width:40px;height:44px;place-items:center}
+.c-msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 16px;display:flex;flex-direction:column}
+.c-older{align-self:center}
+.c-none{margin:auto;text-align:center;max-width:34ch}
+.c-day{align-self:center;font-size:13px;color:var(--muted);padding:14px 0 6px}
+.c-msg{align-self:flex-start;max-width:min(560px,82%);display:flex;flex-direction:column;align-items:flex-start;margin-top:10px}
+.c-msg.cont{margin-top:3px}
+.c-msg.me{align-self:flex-end;align-items:flex-end}
+.c-who{font-size:13px;font-weight:600;color:var(--accent);padding:0 2px 2px}
+.c-bub{background:var(--surface2);border-radius:14px;padding:8px 12px;cursor:pointer;font-size:15.5px;min-width:0;max-width:100%}
+.c-msg.me .c-bub{background:#0056B8;color:#fff}
+.c-msg.me .c-bub a,.c-msg.me .c-at{color:#fff}
+.c-at{color:var(--accent);font-weight:600}
+.c-time{display:block;text-align:right;font-size:12px;color:var(--muted);margin-top:1px}
+.c-msg.me .c-time{color:#D3E3F7}
+.c-img img{display:block;max-width:100%;max-height:300px;border-radius:9px;margin:2px 0 5px}
+.c-file{display:block;font-weight:600;overflow-wrap:anywhere;margin-bottom:3px}
+.c-acts{display:flex;gap:4px;flex-wrap:wrap}
+.c-acts button{all:unset;cursor:pointer;font-size:13.5px;font-weight:600;padding:7px 9px;color:var(--accent)}
+.c-acts .del{color:var(--bad)}
+.c-hits,.c-pend{display:flex;gap:6px;flex-wrap:wrap;padding:8px 18px 0}
+.c-hits button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:14px;font-weight:500}
+.c-pend span{font-size:13px;background:var(--surface2);border-radius:6px;padding:3px 4px 3px 9px}
+.c-pend button{all:unset;cursor:pointer;padding:0 7px;font-size:17px}
+.c-write{display:flex;align-items:flex-end;gap:4px;padding:10px 4px 14px 12px}
+.c-write textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:22px;padding:10px 16px;font-size:16px;line-height:1.4}
+.c-ic{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--muted);flex:none}
+.c-ic.send{background:#0056B8;color:#fff}
+.c-ic.send:disabled{background:var(--surface2);color:var(--muted);cursor:default}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.more button.li{all:unset;cursor:pointer;display:flex;min-height:46px;align-items:center;border-bottom:1px solid var(--line);font-size:16px}
+@media (max-width:860px){
+  .mobile-nav{display:none}
+  .tabbar{display:flex;position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .tabbar button{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;font-size:12px;font-weight:500;color:var(--muted);position:relative;-webkit-tap-highlight-color:transparent}
+  .tabbar button[aria-current="page"]{color:var(--accent);font-weight:600}
+  .tabbar .dot{position:absolute;top:3px;left:calc(50% + 5px);background:#0056B8;color:#fff;border-radius:20px;font-size:11px;line-height:17px;padding:0 5px;font-weight:700}
+  .content{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],input[type=password],select,textarea{font-size:16px}
+  .chat{display:block;height:auto;border-top:0}
+  .content:has(.chat){padding-top:0;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .c-list{padding:0;border:0;overflow:visible}
+  .c-row{padding:10px 0;border-radius:0}.c-row:hover,.c-row[aria-current]{background:transparent}
+  .c-mark{width:46px;height:46px}
+  .c-blank{display:none}
+  .c-room{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:30;padding-top:env(safe-area-inset-top,0px)}
+  .c-head{padding:6px 12px 6px 4px}.c-head .c-mark{width:38px;height:38px}
+  .c-back{display:grid}
+  .c-msgs{padding:8px 14px 12px}
+  .c-write{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)) 4px}
+  body.in-room{overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -279,6 +363,7 @@ input[type=time]{width:100%;border:1px solid var(--line);background:var(--surfac
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script>
 const {html, render, useState, useEffect, useRef} = htmPreact;
+const Frag=({children})=>children;
 
 /* ================= constants ================= */
 const STATUSES=['To Do','Ongoing','Ready for Review','Needs Revision','Blocked','Done'];
@@ -434,6 +519,7 @@ async function start(user){
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') loadAll().catch(()=>{}) });
   assetsNs={upload:async f=>{ const path=S.me.id+'/'+uid()+'-'+String(f.name).replace(/[^\w.\-]+/g,'_'); const {error}=await sb.storage.from('attachments').upload(path,f); if(error) throw error; const {data}=sb.storage.from('attachments').getPublicUrl(path); return {url:data.publicUrl,id:path} }};
   downloadsNs={save:async({filename,data})=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(data); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},500) }};
+  startChat();
   rerender();
 }
 async function signOut(){ try{ await sb.auth.signOut() }catch(e){} location.reload() }
@@ -526,6 +612,7 @@ function taskGaps(t,B){ const days=bookedDays(t).filter(d=>d>=today()); const ou
 /* ================= notifications ================= */
 async function notify(target,text,taskId){
   if(!target||target===ui.myId) return; if(target!=='_admins'&&!S.team[target]) return;
+  try{ const {error}=await sb.rpc('yth_notify',{target,body:text,task_id:taskId||null}); if(!error) return; if(error.code!=='PGRST202') return }catch(e){ return } // PGRST202: chat.sql not run yet, use the old way
   const items=[{id:uid(),at:nowISO(),text,taskId:taskId||null,read:false},...(S.inbox[target]?.items||[])].slice(0,60);
   try{ await db.doc('inbox/'+target).set({items}) }catch(e){} }
 function myAlerts(){ const items=[]; [ui.myId,ui.isAdmin?'_admins':null].filter(Boolean).forEach(id=>(S.inbox[id]?.items||[]).forEach(x=>items.push({...x,box:id})));
@@ -567,8 +654,8 @@ function ConfirmPanel({warnings,reasonRequired,onBack,onConfirm,confirmLabel}){ 
 /* ================= task form (admin): assignment with live availability ================= */
 function TaskForm({task,defaults}){
   const editing=!!task;
-  const base=task?{...clone(task),assigneeIds:peopleOf(task)}:{name:'',projectId:defaults?.projectId||'',description:'',assigneeIds:defaults?.assigneeIds||[],talents:[],external:[],start:defaults?.start||'',due:defaults?.due||'',hoursPerDay:null,priority:'Normal',needsReview:true,reviewerId:null,memberCanComplete:true,links:[],files:[],retainerId:null};
-  const [f,setF]=useState({...base,hoursPerDay:task?(task.hoursPerDay||DAY_H):base.hoursPerDay,talents:base.talents||[],external:base.external||[],linksText:(base.links||[]).join('\n')});
+  const base=task?{...clone(task),assigneeIds:peopleOf(task)}:{name:defaults?.name||'',projectId:defaults?.projectId||'',description:defaults?.description||'',assigneeIds:defaults?.assigneeIds||[],talents:[],external:[],start:defaults?.start||'',due:defaults?.due||'',hoursPerDay:null,priority:'Normal',needsReview:true,reviewerId:null,memberCanComplete:true,links:[],files:[],retainerId:null};
+  const [f,setF]=useState({...base,hoursPerDay:task?(task.hoursPerDay||DAY_H):base.hoursPerDay,talents:task?base.talents||[]:detectTalents(base.name),external:base.external||[],linksText:(base.links||[]).join('\n')});
   const [touchedTal,setTouchedTal]=useState(editing); const [warn,setWarn]=useState(null); const [busy,setBusy]=useState(false);
   const set=(k,v)=>setF(o=>({...o,[k]:v}));
   function onName(v){ setF(o=>{ const n={...o,name:v}; if(!touchedTal){ const det=detectTalents(v); n.talents=det } return n }) }
@@ -851,7 +938,7 @@ function ProjectTalent({project,T}){
 function ProjectPage({route}){
   const id=route.id; const p=S.projects[id]; const [tab,setTab]=useState(route.tab||'overview'); const [confirmArch,setConfirmArch]=useState(false);
   useEffect(()=>{setTab(route.tab||'overview')},[route.id,route.tab]);
-  if(!p) return html`<${EmptyState} text="Project not found." action=${html`<button class="btn" onClick=${()=>go('projects')}>Back to projects</button>`}/>`;
+  if(!p||(!ui.isAdmin&&!onProject(id))) return html`<${EmptyState} text="This project isn't available to you." action=${html`<button class="btn" onClick=${()=>go(ui.isAdmin?'projects':'mywork')}>Back</button>`}/>`;
   const T=sortTasks(tasksArr().filter(t=>t.projectId===id)); const done=T.filter(t=>t.status==='Done').length;
   const leads=leadsOf(p); const team=[...new Set([...leads,...T.flatMap(peopleOf)])];
   const missing=[]; if(!p.end) missing.push('end date'); if(!leads.length) missing.push('project lead'); if(!(p.talents||[]).length) missing.push('required talent');
@@ -859,7 +946,7 @@ function ProjectPage({route}){
   return html`
     <div class="row between"><div class="stack" style="gap:4px"><button class="linkish small muted" onClick=${()=>go(ui.isAdmin?'projects':'mywork')}>← ${ui.isAdmin?'Projects':'My Work'}</button><h1>${p.name}</h1>
       <div class="row small muted"><span>${p.client||'No client'}</span>·<span>${p.type}</span>·<span>${p.status}</span>·<span>${fmtD(p.start)} – ${fmtD(p.end)}</span>·<span>Leads: ${leads.map(tName).join(', ')||'not set'}</span></div></div>
-      ${ui.isAdmin?html`<div class="row"><button class="btn" onClick=${()=>openModal(html`<${ProjectForm} project=${{...p,id}}/>`)}>Edit</button>${p.status!=='Archived'?(confirmArch?html`<button class="btn danger" onClick=${archive}>Confirm archive</button><button class="btn" onClick=${()=>setConfirmArch(false)}>Cancel</button>`:html`<button class="btn" onClick=${()=>setConfirmArch(true)}>Archive</button>`):''}<button class="btn primary" onClick=${()=>openModal(html`<${TaskForm} defaults=${{projectId:id}}/>`)}>Add task</button></div>`:''}</div>
+      <div class="row"><button class="btn" onClick=${()=>go('chat',{room:'project:'+id})}>Project chat</button>${ui.isAdmin?html`<button class="btn" onClick=${()=>openModal(html`<${ProjectForm} project=${{...p,id}}/>`)}>Edit</button>${p.status!=='Archived'?(confirmArch?html`<button class="btn danger" onClick=${archive}>Confirm archive</button><button class="btn" onClick=${()=>setConfirmArch(false)}>Cancel</button>`:html`<button class="btn" onClick=${()=>setConfirmArch(true)}>Archive</button>`):''}<button class="btn primary" onClick=${()=>openModal(html`<${TaskForm} defaults=${{projectId:id}}/>`)}>Add task</button>`:''}</div></div>
     ${missing.length&&ui.isAdmin?html`<div class="notice">Missing: <b>${missing.join(', ')}</b>.</div>`:''}
     <div class="tabs" role="tablist">${[['overview','Overview'],['tasks',`Tasks (${T.length})`],...(ui.isAdmin?[['talent','Talent & availability']]:[])].map(([k,l])=>html`<button role="tab" aria-selected=${tab===k} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
     ${tab==='overview'?html`<div class="detail-grid">
@@ -1136,7 +1223,7 @@ function ShootDetail({id}){ const [sure,setSure]=useState(false); const s=S.shoo
     <dl class="kv"><dt>Status</dt><dd><${ShootSt} s=${s.status}/>${shootLate(sh)?html` <span class="small due-over">date passed, update the status</span>`:''}</dd>
       <dt>When</dt><dd>${dayRangeText(shootDays(sh))}${s.callTime?' · call '+s.callTime:''}</dd>
       <dt>Where</dt><dd>${s.location||'—'}</dd>
-      <dt>Project</dt><dd>${s.projectId?html`<button class="linkish" onClick=${()=>{closeModal();go('project',{id:s.projectId})}}>${pName(s.projectId)}</button>`:'—'}</dd>
+      <dt>Project</dt><dd>${s.projectId&&S.projects[s.projectId]?html`<button class="linkish" onClick=${()=>{closeModal();go('project',{id:s.projectId})}}>${pName(s.projectId)}</button>`:'—'}</dd>
       <dt>Crew</dt><dd>${crewText(s)||'—'}</dd>
       <dt>Footage</dt><dd><${FootageLink} v=${s.footage}/></dd>
       ${s.notes?html`<dt>Notes</dt><dd class="pre">${s.notes}</dd>`:''}</dl>
@@ -1151,7 +1238,7 @@ function ShootTable({list}){
   return html`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Shoot</th><th>Location</th><th>Crew</th><th>Status</th><th>Footage</th></tr></thead><tbody>
     ${list.map(x=>html`<tr class="click" onClick=${()=>openShoot(x.id)}>
       <td class="num shoot-when">${fmtDay(x.date)}${x.endDate?' – '+fmtD(x.endDate):''}${x.callTime?html`<div class="small muted">Call ${x.callTime}</div>`:''}</td>
-      <td><b>${x.title}</b>${x.projectId?html`<div class="small muted">${pName(x.projectId)}</div>`:''}</td>
+      <td><b>${x.title}</b>${x.projectId&&S.projects[x.projectId]?html`<div class="small muted">${pName(x.projectId)}</div>`:''}</td>
       <td>${x.location||html`<span class="muted">—</span>`}</td>
       <td>${crewText(x)||html`<span class="muted">No crew yet</span>`}</td>
       <td><${ShootSt} s=${x.status}/>${shootLate(x)?html`<div class="small due-over">Date passed</div>`:''}</td>
@@ -1189,7 +1276,7 @@ function Settings(){
       <li>They choose <b>Create account</b> and sign up with their name, email and a password. No claude.ai account is needed.</li>
       <li>They open the app link and sign in. Link them above.</li>
       <li>They then see My Work, their schedule and the reviews assigned to them. Availability planning and outsourcing stay in the admin view.</li></ol></div>
-    <div class="panel"><h3>Notifications</h3><p class="small muted" style="margin:0">Notifications appear in the bell inside the app at no cost. Email or SMS alerts would need a paid messaging service and a small server to send them. Not set up.</p></div>`;
+    <div class="panel"><h3>Notifications</h3><p class="small muted" style="margin:0">Notifications appear in the bell inside the app at no cost. Alerts while the app is closed, email or SMS would need a small server to send them. Not set up.</p></div>`;
 }
 
 function NotifPanel(){ const a=myAlerts(); useEffect(()=>{ markAllRead() },[]);
@@ -1198,10 +1285,138 @@ function NotifPanel(){ const a=myAlerts(); useEffect(()=>{ markAllRead() },[]);
     ${a.items.length?html`<div class="list">${a.items.slice(0,40).map(x=>html`<div class="li"><div>${x.taskId&&S.tasks[x.taskId]?html`<button class="linkish" style=${x.read?'font-weight:500':''} onClick=${()=>{closeModal();openTask(x.taskId)}}>${x.text}</button>`:html`<span style=${x.read?'':'font-weight:600'}>${x.text}</span>`}${x.box==='_admins'?html`<div class="small muted">Admin</div>`:''}</div><span class="small muted" style="white-space:nowrap">${fmtTS(x.at)}</span></div>`)}</div>`:(!a.derived.length?html`<${EmptyState} text="No notifications."/>`:'')}
   </div><//>` }
 
+/* ================= chat ================= */
+/* Rooms: team · admins · project:<id> · dm:<login>:<login>. Who may open which is enforced in supabase/chat.sql */
+const CHAT={state:'loading',msgs:new Map(),reads:{},full:{},drafts:{},open:null};
+const dmRoom=(a,b)=>'dm:'+[a,b].sort().join(':');
+const onProject=pid=>{ const p=S.projects[pid]; return !!p&&!!ui.myId&&(leadsOf(p).includes(ui.myId)||tasksArr().some(t=>t.projectId===pid&&(isMine(t)||t.reviewerId===ui.myId))||Object.values(S.shoots).some(s=>s.projectId===pid&&(s.crewIds||[]).includes(ui.myId))) };
+const canRoom=r=>r==='team'?true:r==='admins'?ui.isAdmin:r.startsWith('project:')?!!S.projects[r.slice(8)]&&(ui.isAdmin||onProject(r.slice(8))):r.split(':').slice(1).includes(S.me.id);
+const personOf=uid=>Object.entries(S.team).map(([id,m])=>({...m,id})).find(m=>m.userId===uid);
+const senderName=uid=>personOf(uid)?.name||((S.config.adminIds||[]).includes(uid)?'Admin':'Former member');
+const firstName=n=>String(n||'').split(' ')[0];
+function roomInfo(r){
+  if(r==='team') return {name:'Everyone',sub:'The whole YTH team',mark:'YTH',kind:'team'};
+  if(r==='admins') return {name:'Admins',sub:'Only administrators see this',mark:'A',kind:'admins'};
+  if(r.startsWith('project:')){ const p=S.projects[r.slice(8)]; return {name:p?.name||'Project',sub:p?.client||'Project chat',mark:'#',kind:'project'} }
+  const other=r.split(':').slice(1).find(x=>x!==S.me.id); const m=personOf(other); const n=senderName(other);
+  return {name:n,sub:m?.role||'Private message',mark:n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),kind:'dm'} }
+const roomMsgs=r=>[...CHAT.msgs.values()].filter(m=>m.room===r).sort((a,b)=>a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0);
+function chatRooms(){
+  const last={},unread={}; for(const m of CHAT.msgs.values()){ if(!last[m.room]||m.created_at>last[m.room].created_at) last[m.room]=m; if(m.sender!==S.me.id&&(!CHAT.reads[m.room]||m.created_at>CHAT.reads[m.room])) unread[m.room]=(unread[m.room]||0)+1 }
+  const ids=new Set(['team',...(ui.isAdmin?['admins']:[]),...projArr().filter(p=>!['Archived','Completed'].includes(p.status)).map(p=>'project:'+p.id),...teamArr(true).filter(m=>m.userId&&m.userId!==S.me.id).map(m=>dmRoom(S.me.id,m.userId)),...Object.keys(last)]);
+  return [...ids].filter(canRoom).map(id=>({id,...roomInfo(id),last:last[id],unread:unread[id]||0})) }
+const chatUnread=()=>CHAT.state==='on'?chatRooms().reduce((n,r)=>n+r.unread,0):0;
+const missingTable=e=>['42P01','PGRST205'].includes(e?.code)||/does not exist|could not find the table/i.test(e?.message||'');
+async function loadChat(){
+  const [m,r]=await Promise.all([sb.from('messages').select('*').order('created_at',{ascending:false}).limit(600),sb.from('chat_reads').select('room,last_read_at')]);
+  if(m.error||r.error){ if(CHAT.state!=='on') CHAT.state=missingTable(m.error||r.error)?'off':'error'; rerender(); return }
+  const pending=[...CHAT.msgs.values()].filter(x=>x.st); if(m.data.length<600) CHAT.msgs.clear(); // a complete answer also removes deleted messages
+  m.data.forEach(x=>CHAT.msgs.set(x.id,x)); pending.forEach(x=>{ if(!CHAT.msgs.has(x.id)) CHAT.msgs.set(x.id,x) });
+  r.data.forEach(x=>{ if(!CHAT.reads[x.room]||x.last_read_at>CHAT.reads[x.room]) CHAT.reads[x.room]=x.last_read_at }); CHAT.state='on'; rerender() }
+function startChat(){
+  loadChat().catch(()=>{ if(CHAT.state!=='on'){CHAT.state='error'; rerender()} });
+  sb.channel('yth-chat').on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{
+    if(p.eventType==='DELETE') CHAT.msgs.delete(p.old?.id); else if(p.new?.id) CHAT.msgs.set(p.new.id,p.new); rerender() }).subscribe();
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') loadChat().catch(()=>{}) }) }
+async function olderMessages(room){ const first=roomMsgs(room).find(m=>!m.st); let q=sb.from('messages').select('*').eq('room',room).order('created_at',{ascending:false}).limit(50); if(first) q=q.lt('created_at',first.created_at);
+  const {data,error}=await q; if(error){ toast('Couldn\'t load older messages.','err'); return } data.forEach(x=>CHAT.msgs.set(x.id,x)); if(data.length<50) CHAT.full[room]=true; rerender() }
+async function markRoomRead(room){ const L=roomMsgs(room).filter(m=>!m.st); const at=L.length&&L[L.length-1].created_at; if(!at||CHAT.reads[room]>=at) return; CHAT.reads[room]=at; rerender();
+  try{ await sb.from('chat_reads').upsert({user_id:S.me.id,room,last_read_at:at}) }catch(e){} }
+async function postMessage(m){ m.st='sending'; CHAT.msgs.set(m.id,m); rerender(); let r;
+  try{ r=await sb.from('messages').insert({id:m.id,room:m.room,body:m.body,files:m.files}).select().single() }catch(e){ r={error:e} }
+  // 23505: an earlier try did reach the server, so the message is there already
+  if(r.error&&r.error.code!=='23505'){ m.st='failed'; CHAT.msgs.set(m.id,{...m}); rerender(); return false }
+  const saved={...(r.data||m)}; delete saved.st; CHAT.msgs.set(m.id,saved); rerender(); return true }
+const roomPeople=r=>teamArr(true).filter(m=>m.userId&&m.userId!==S.me.id&&(r==='team'||(r==='admins'?(S.config.adminIds||[]).includes(m.userId):r.startsWith('project:')?(S.config.adminIds||[]).includes(m.userId)||leadsOf(S.projects[r.slice(8)]||{}).includes(m.id)||tasksArr().some(t=>t.projectId===r.slice(8)&&peopleOf(t).includes(m.id)):false)));
+async function sendMessage(room,body,files){ const ok=await postMessage({id:crypto.randomUUID(),room,body,files,sender:S.me.id,created_at:nowISO()});
+  if(ok) roomPeople(room).filter(p=>body.includes('@'+p.name)).forEach(p=>notify(p.id,`${senderName(S.me.id)} mentioned you in ${roomInfo(room).name}`)) }
+async function deleteMessage(m){ if(m.st==='failed'){ CHAT.msgs.delete(m.id); rerender(); return }
+  const {error}=await sb.from('messages').delete().eq('id',m.id); if(error){ toast('Couldn\'t delete the message.','err'); return }
+  CHAT.msgs.delete(m.id); rerender(); const F=(m.files||[]).map(f=>f.path); if(F.length) sb.storage.from('chat').remove(F).catch(()=>{}) }
+async function uploadChatFiles(room,list){ const out=[]; for(const f of list){ if(f.size>20*1024*1024){ toast(`${f.name} is over 20 MB. Share a link instead.`,'err'); continue }
+    const path=room+'/'+crypto.randomUUID()+'-'+f.name.replace(/[^\w.\-]+/g,'_'); const {error}=await sb.storage.from('chat').upload(path,f); if(error) toast(`Couldn't upload ${f.name}.`,'err'); else out.push({name:f.name,path,type:f.type||''}) } return out }
+const SIGNED={};
+function ChatFile({f}){ const [url,setUrl]=useState(SIGNED[f.path]); const img=/^image\/(png|jpe?g|gif|webp)$/.test(f.type||'');
+  useEffect(()=>{ let on=true; if(!SIGNED[f.path]) sb.storage.from('chat').createSignedUrl(f.path,86400).then(({data})=>{ if(data?.signedUrl){ SIGNED[f.path]=data.signedUrl; if(on) setUrl(data.signedUrl) } }).catch(()=>{}); return()=>{on=false} },[f.path]);
+  if(!url) return html`<span class="small muted">${f.name}</span>`;
+  return html`<a class=${img?'c-img':'c-file'} href=${url} target="_blank" rel="noopener" onClick=${e=>e.stopPropagation()}>${img?html`<img src=${url} alt=${f.name}/>`:f.name}</a>` }
+function ChatText({text}){ const names=teamArr(true).map(m=>m.name).filter(Boolean).sort((a,b)=>b.length-a.length).map(n=>'@'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const re=new RegExp('(https?:\\/\\/[^\\s<]+'+(names.length?'|'+names.join('|'):'')+')','g');
+  return html`<div class="pre">${String(text).split(re).map((s,i)=>i%2?(s[0]==='@'?html`<b class="c-at">${s}</b>`:html`<a href=${s} target="_blank" rel="noopener" onClick=${e=>e.stopPropagation()}>${s}</a>`):s)}</div>` }
+const clock=s=>new Date(s).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const dayOf=s=>ymd(new Date(s));
+const dayName=d=>d===today()?'Today':d===addDays(today(),-1)?'Yesterday':fmtDay(d);
+const phone=()=>matchMedia('(max-width:860px)').matches;
+
+function ChatRoom({room,onBack}){
+  const info=roomInfo(room); const L=roomMsgs(room); const [text,setText]=useState(CHAT.drafts[room]||''); const [files,setFiles]=useState([]); const [busy,setBusy]=useState(false); const [sel,setSel]=useState(null);
+  const box=useRef(), ta=useRef(), stick=useRef(true), pick=useRef(), root=useRef(); const lastId=L.length?L[L.length-1].id:'';
+  useEffect(()=>{ const b=box.current; if(b&&(stick.current||L[L.length-1]?.sender===S.me.id)) b.scrollTop=b.scrollHeight; if(document.visibilityState==='visible') markRoomRead(room) },[lastId,L.length]);
+  useEffect(()=>{ const f=()=>{ if(document.visibilityState==='visible') markRoomRead(room) }; document.addEventListener('visibilitychange',f); if(!phone()) ta.current?.focus();
+    // keep the writing box above the phone keyboard
+    const vv=window.visualViewport; const fit=()=>{ if(root.current&&phone()){ root.current.style.height=vv.height+'px'; root.current.style.top=vv.offsetTop+'px'; if(stick.current&&box.current) box.current.scrollTop=box.current.scrollHeight } else if(root.current){ root.current.style.height=''; root.current.style.top='' } };
+    if(vv){ fit(); vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit) }
+    return()=>{ document.removeEventListener('visibilitychange',f); if(vv){ vv.removeEventListener('resize',fit); vv.removeEventListener('scroll',fit) } } },[]);
+  useEffect(()=>{ const t=ta.current; if(t){ t.style.height='auto'; t.style.height=Math.min(140,t.scrollHeight+2)+'px' } },[text]);
+  const write=v=>{ setText(v); CHAT.drafts[room]=v };
+  const people=roomPeople(room); const at=/(^|\s)@([\p{L}\p{M}]*)$/u.exec(text); const hits=at?people.filter(p=>p.name.toLowerCase().startsWith(at[2].toLowerCase())).slice(0,5):[];
+  const send=()=>{ const b=text.trim(); if((!b&&!files.length)||busy) return; if(b.length>4000){ toast('That message is too long. Split it in two.','err'); return } stick.current=true; sendMessage(room,b,files); write(''); setFiles([]); ta.current?.focus() };
+  async function attach(list){ if(!list?.length) return; setBusy(true); try{ const up=await uploadChatFiles(room,[...list]); setFiles(f=>[...f,...up]) }catch(e){ toast('Couldn\'t upload that file.','err') } setBusy(false) }
+  const toTask=m=>openModal(html`<${TaskForm} defaults=${{name:m.body.split('\n')[0].slice(0,120),description:m.body,projectId:room.startsWith('project:')?room.slice(8):''}}/>`);
+  let prevDay='',prev=null;
+  return html`<section class="c-room" ref=${root} aria-label=${info.name}>
+    <header class="c-head"><button class="c-back" onClick=${onBack} aria-label="Back to chats">${ICON.back}</button><span class=${'c-mark k-'+info.kind}>${info.mark}</span>
+      <div class="c-title"><b>${info.name}</b><span class="small muted">${info.sub}</span></div>
+      ${info.kind==='project'?html`<button class="btn sm" onClick=${()=>go('project',{id:room.slice(8)})}>Open project</button>`:''}</header>
+    <div class="c-msgs" ref=${box} role="log" onScroll=${e=>{const b=e.currentTarget; stick.current=b.scrollHeight-b.scrollTop-b.clientHeight<80}}>
+      ${L.length>=50&&!CHAT.full[room]?html`<button class="btn ghost sm c-older" onClick=${()=>{stick.current=false; olderMessages(room)}}>Load older messages</button>`:''}
+      ${!L.length?html`<p class="c-none muted">No messages yet. ${info.kind==='dm'?`Only you and ${firstName(info.name)} can read this chat.`:info.kind==='admins'?'Team members can\'t see this chat.':info.kind==='project'?'People on this project and admins can read it.':'Everyone on the team can read it.'}</p>`:''}
+      ${L.map(m=>{ const me=m.sender===S.me.id, d=dayOf(m.created_at), newDay=d!==prevDay, cont=!newDay&&prev&&prev.sender===m.sender&&new Date(m.created_at)-new Date(prev.created_at)<3e5; prevDay=d; prev=m;
+        return html`<${Frag} key=${m.id}>${newDay?html`<div class="c-day">${dayName(d)}</div>`:''}
+        <div class=${'c-msg'+(me?' me':'')+(cont?' cont':'')}>${!me&&!cont&&info.kind!=='dm'?html`<span class="c-who">${senderName(m.sender)}</span>`:''}
+          <div class="c-bub" tabindex="0" role="button" aria-expanded=${sel===m.id} onClick=${()=>setSel(sel===m.id?null:m.id)} onKeyDown=${e=>{ if(e.key==='Enter'&&e.target===e.currentTarget) setSel(sel===m.id?null:m.id) }}>${(m.files||[]).map(f=>html`<${ChatFile} f=${f}/>`)}${m.body?html`<${ChatText} text=${m.body}/>`:''}<span class="c-time">${m.st==='sending'?'Sending…':m.st==='failed'?'Not sent':clock(m.created_at)}</span></div>
+          ${sel===m.id||m.st==='failed'?html`<div class="c-acts">${m.st==='failed'?html`<button onClick=${()=>postMessage(m)}>Try again</button>`:''}${ui.isAdmin&&m.body&&!m.st&&info.kind!=='dm'?html`<button onClick=${()=>toTask(m)}>Make it a task</button>`:''}${m.body?html`<button onClick=${()=>navigator.clipboard?.writeText(m.body).then(()=>{toast('Copied');setSel(null)}).catch(()=>toast('Couldn\'t copy.','err'))}>Copy</button>`:''}${me&&m.st!=='sending'?html`<button class="del" onClick=${()=>deleteMessage(m)}>Delete</button>`:''}</div>`:''}</div><//>` })}
+    </div>
+    ${hits.length?html`<div class="c-hits">${hits.map(p=>html`<button onClick=${()=>{ write(text.replace(/@[\p{L}\p{M}]*$/u,'@'+p.name+' ')); ta.current?.focus() }}>${p.name}</button>`)}</div>`:''}
+    ${files.length||busy?html`<div class="c-pend">${files.map((f,i)=>html`<span>${f.name} <button onClick=${()=>{ setFiles(files.filter((x,j)=>j!==i)); sb.storage.from('chat').remove([f.path]).catch(()=>{}) }} aria-label=${'Remove '+f.name}>×</button></span>`)}${busy?html`<span class="muted">Uploading…</span>`:''}</div>`:''}
+    <div class="c-write"><input type="file" multiple hidden ref=${pick} onChange=${e=>{ attach(e.target.files); e.target.value='' }}/><button class="c-ic" onClick=${()=>pick.current.click()} aria-label="Attach a file or photo">${ICON.clip}</button>
+      <textarea id="chat-text" ref=${ta} rows="1" value=${text} onInput=${e=>write(e.target.value)} placeholder="Message" aria-label=${'Message '+info.name} onPaste=${e=>{ if(e.clipboardData?.files?.length){ e.preventDefault(); attach(e.clipboardData.files) } }} onKeyDown=${e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!phone()){ e.preventDefault(); send() } }}></textarea>
+      <button class="c-ic send" onClick=${send} disabled=${busy||(!text.trim()&&!files.length)} aria-label="Send">${ICON.send}</button></div>
+  </section>` }
+function ChatPage({route}){
+  const [open,setOpen]=useState(route.room||null); const [q,setQ]=useState('');
+  useEffect(()=>{ setOpen(route.room||null) },[route.ts]);
+  useEffect(()=>{ CHAT.open=open; document.body.classList.toggle('in-room',!!open); return()=>{ CHAT.open=null; document.body.classList.remove('in-room') } },[open]);
+  if(CHAT.state==='loading') return html`<p class="muted">Loading your chats…</p>`;
+  if(CHAT.state==='off') return html`<${EmptyState} text=${ui.isAdmin?'Chat isn\'t switched on yet. Run supabase/chat.sql once in the Supabase SQL editor, then reload.':'Chat isn\'t switched on yet. Your admin is setting it up.'}/>`;
+  if(CHAT.state==='error') return html`<${EmptyState} text="Couldn't load your chats. Check your connection." action=${html`<button class="btn" onClick=${()=>loadChat().catch(()=>{})}>Try again</button>`}/>`;
+  const R=chatRooms().filter(r=>!q.trim()||(r.name+' '+r.sub).toLowerCase().includes(q.trim().toLowerCase()));
+  const pin=r=>r.id==='team'?2:r.id==='admins'?1:0; const talk=R.filter(r=>r.last||pin(r)).sort((a,b)=>pin(b)-pin(a)||String(b.last?.created_at||'').localeCompare(String(a.last?.created_at||'')));
+  const rest=k=>R.filter(r=>r.kind===k&&!r.last).sort((a,b)=>a.name.localeCompare(b.name));
+  const preview=r=>{ const m=r.last; if(!m) return r.sub; const t=m.body||(m.files?.length?'Sent '+plural(m.files.length,'file'):''); return (m.sender===S.me.id?'You: ':r.kind==='dm'?'':firstName(senderName(m.sender))+': ')+t };
+  const row=r=>html`<button key=${r.id} class="c-row" aria-current=${open===r.id?'true':null} onClick=${()=>setOpen(r.id)}><span class=${'c-mark k-'+r.kind}>${r.mark}</span>
+    <span class="c-mid"><b>${r.name}</b><span class="small muted">${preview(r)}</span></span><span class="c-end"><span class="small muted">${r.last?(dayOf(r.last.created_at)===today()?clock(r.last.created_at):fmtD(dayOf(r.last.created_at))):''}</span>${r.unread?html`<span class="c-new" aria-label=${r.unread+' new'}>${r.unread>99?'99+':r.unread}</span>`:''}</span></button>`;
+  const sect=(t,l)=>l.length?html`<div class="label c-sect">${t}</div>${l.map(row)}`:'';
+  const ok=open&&canRoom(open);
+  return html`<div class="chat"><div class="c-list"><input type="search" id="chat-find" value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Find a person or project" aria-label="Find a chat"/>${talk.map(row)}${sect('Projects',rest('project'))}${sect('People',rest('dm'))}${!R.length?html`<p class="muted small" style="padding:12px 0">Nothing matches “${q}”.</p>`:''}</div>
+    ${ok?html`<${ChatRoom} key=${open} room=${open} onBack=${()=>setOpen(null)}/>`:html`<div class="c-blank muted">Choose a chat to start.</div>`}</div>` }
+
+/* ================= phone app ================= */
+const ic=p=>html`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${p}/></svg>`;
+const ICON={overview:ic('M4 11l8-7 8 7v9H4zM10 20v-6h4v6'),mywork:ic('M4 6l2 2 3-4M4 14l2 2 3-4M13 7h7M13 15h7'),chat:ic('M4 5h16v11H10l-5 4v-4H4z'),tasks:ic('M5 4h14v16H5zM9 9h6M9 13h6'),productions:ic('M3 7h12v10H3zM15 11l6-3v8l-6-3'),reviews:ic('M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6'),more:ic('M4 7h16M4 12h16M4 17h16'),back:ic('M15 5l-7 7 7 7'),clip:ic('M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.3 3.3 0 014.7 4.7L9.200 17.200a1.700 1.700 0 01-2.400-2.400L14 7.600'),send:ic('M5 12h14M13 6l6 6-6 6')};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let installEvt=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; rerender() }); addEventListener('appinstalled',()=>{ installEvt=null; rerender() });
+async function installApp(){ if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice }catch(e){} installEvt=null; rerender(); return } openModal(html`<${InstallHelp}/>`) }
+function InstallHelp(){ return html`<${Modal} title="Put YTH on your phone">${isIOS()?html`<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`:html`<ol class="steps"><li>Open this page in <b>Chrome</b> on your phone.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>`}<p class="small muted" style="margin:0">YTH then opens from its own icon, full screen. Sign in once.</p><//>` }
+function MoreSheet({items}){ return html`<${Modal} title="More"><div class="list more">${items.map(([k,p])=>html`<button class="li" onClick=${()=>{closeModal();go(k)}}><span>${p.label}</span></button>`)}${!standalone()?html`<button class="li" onClick=${installApp}><span>Install on this phone</span></button>`:''}<button class="li" onClick=${signOut}><span>Sign out</span></button></div><div class="small muted">${ui.myId?tName(ui.myId):'Owner'} · ${ui.isAdmin?'Administrator':'Team member'}<br/>${S.me.email}</div><//>` }
+if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
 /* ================= shell ================= */
 const PAGES={
   overview:{label:'Overview',admin:true,comp:Overview},
   mywork:{label:'My Work',comp:MyWork},
+  chat:{label:'Chat',comp:ChatPage},
   projects:{label:'Projects',comp:Projects,admin:true,action:['New project',()=>openModal(html`<${ProjectForm}/>`)]},
   tasks:{label:'Tasks',comp:Tasks,admin:true,action:['New task',()=>openModal(html`<${TaskForm}/>`)]},
   reviews:{label:'Reviews',comp:Reviews},
@@ -1213,7 +1428,7 @@ const PAGES={
   settings:{label:'Access',admin:true,comp:Settings,group:'plan'},
   project:{label:'Project',comp:ProjectPage,hidden:true},
 };
-const SUBTITLE={overview:'Where the agency stands today',mywork:'Your tasks, schedule and revisions',projects:'All client, internal and proposal work',tasks:'Every task across the agency',reviews:'Submitted work waiting for a decision',productions:'Shoots: when, where, who, and where the footage is',planning:'Who is free on which day, this week and the next four',retainers:'Recurring client commitments, booked first',team:'Roles, talents and time off',reports:'Simple reports you can export',settings:'Team accounts and admin access'};
+const SUBTITLE={overview:'Where the agency stands today',mywork:'Your tasks, schedule and revisions',chat:'Team, projects and private messages',projects:'All client, internal and proposal work',tasks:'Every task across the agency',reviews:'Submitted work waiting for a decision',productions:'Shoots: when, where, who, and where the footage is',planning:'Who is free on which day, this week and the next four',retainers:'Recurring client commitments, booked first',team:'Roles, talents and time off',reports:'Simple reports you can export',settings:'Team accounts and admin access'};
 
 function AuthScreen({mode}){
   const [tab,setTab]=useState(mode==='recover'?'recover':'in'); const [f,setF]=useState({name:'',email:'',pw:''}); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState(S.authMsg?{ok:false,text:S.authMsg}:null);
@@ -1269,7 +1484,8 @@ function App(){
   if(!PAGES[page]||(PAGES[page].admin&&!ui.isAdmin)) page='mywork';
   const Pg=PAGES[page];
   const nav=Object.entries(PAGES).filter(([k,p])=>!p.hidden&&(!p.admin||ui.isAdmin)&&!(k==='reviews'&&!ui.isAdmin&&!tasksArr().some(t=>t.reviewerId===ui.myId)));
-  const counts={reviews:tasksArr().filter(t=>t.status==='Ready for Review'&&(ui.isAdmin||t.reviewerId===ui.myId)).length,mywork:ui.myId?tasksArr().filter(t=>isMine(t)&&(t.status==='Needs Revision'||isOverdue(t)&&ACTIVE.has(t.status))).length:0};
+  const counts={reviews:tasksArr().filter(t=>t.status==='Ready for Review'&&(ui.isAdmin||t.reviewerId===ui.myId)).length,mywork:ui.myId?tasksArr().filter(t=>isMine(t)&&(t.status==='Needs Revision'||isOverdue(t)&&ACTIVE.has(t.status))).length:0,chat:chatUnread()};
+  const tabs=(ui.isAdmin?['overview','chat','tasks','mywork']:['mywork','chat','productions']).map(k=>[k,PAGES[k]]); const rest=nav.filter(([k])=>!tabs.some(x=>x[0]===k));
   const alerts=myAlerts();
   const navBtn=([k,p])=>html`<button aria-current=${(page===k||(page==='project'&&k==='projects'))?'page':null} onClick=${()=>go(k)}><span>${p.label}</span>${counts[k]?html`<span class="count">${counts[k]}</span>`:''}</button>`;
   return html`<div class="shell">
@@ -1278,12 +1494,12 @@ function App(){
       ${ui.isAdmin?html`<nav class="nav-group nav" aria-label="Planning"><div class="label">Planning</div>${nav.filter(([,p])=>p.group==='plan').map(navBtn)}</nav>`:''}
       <div class="rail-foot"><span><b>${ui.myId?tName(ui.myId):'Owner'}</b></span><span class="muted">${ui.isAdmin?'Administrator':'Team member'}</span><span class="muted" style="overflow-wrap:anywhere">${S.me.email}</span><button class="btn sm" style="align-self:flex-start;margin-top:6px" onClick=${signOut}>Sign out</button></div></aside>
     <main class="main">
-      <nav class="mobile-nav" aria-label="Main">${nav.map(([k,p])=>html`<button aria-current=${page===k?'page':null} onClick=${()=>go(k)}>${p.label}${counts[k]?` (${counts[k]})`:''}</button>`)}<button onClick=${signOut}>Sign out</button></nav>
       <header class="topbar"><div>${page!=='project'?html`<h1>${Pg.label}</h1><div class="small muted">${SUBTITLE[page]||''}</div>`:html`<div class="label">Project</div>`}</div>
         <div class="row">${Pg.action&&ui.isAdmin?html`<button class="btn primary" onClick=${Pg.action[1]}>${Pg.action[0]}</button>`:''}
           <button class="btn bell" onClick=${()=>openModal(html`<${NotifPanel}/>`)} aria-label=${`Notifications, ${alerts.unread} new`}>Notifications${alerts.unread?html`<span class="dot">${alerts.unread>99?'99+':alerts.unread}</span>`:''}</button></div></header>
       <div class="content">${html`<${Pg.comp} route=${route}/>`}</div>
     </main>
+    <nav class="tabbar" aria-label="Main">${tabs.map(([k,p])=>html`<button aria-current=${page===k?'page':null} onClick=${()=>go(k)}>${ICON[k]}<span>${p.label}</span>${counts[k]?html`<span class="dot">${counts[k]>99?'99+':counts[k]}</span>`:''}</button>`)}<button aria-current=${tabs.some(x=>x[0]===page)?null:'page'} onClick=${()=>openModal(html`<${MoreSheet} items=${rest}/>`)}>${ICON.more}<span>More</span></button></nav>
     ${modal}
     ${t?html`<div class=${'toast'+(t.kind==='err'?' err':'')} role="status">${t.msg}</div>`:''}
   </div>`;
