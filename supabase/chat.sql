@@ -26,7 +26,8 @@ language sql stable security definer set search_path = public as $$
       or (d.collection='shoots' and d.data->>'projectId'=pr and coalesce(d.data->'crewIds','[]'::jsonb) ? me.id)));
 $$;
 
--- ---------- team members read only what concerns them; admins read everything ----------
+-- ---------- team members read only their own work; admins read everything ----------
+-- A member sees only tasks they are assigned to or reviewing, not other people's tasks on the same project
 drop policy if exists docs_read on public.docs;
 create policy docs_read on public.docs for select to authenticated
 using (
@@ -35,7 +36,7 @@ using (
   or ((select public.yth_is_member()) and case collection
         when 'team' then true
         when 'shoots' then true
-        when 'tasks' then public.yth_on_task(data,(select public.yth_team_id())) or public.yth_on_project(data->>'projectId')
+        when 'tasks' then public.yth_on_task(data,(select public.yth_team_id()))
         when 'projects' then public.yth_on_project(id)
         when 'retainers' then coalesce(data->'responsibleIds','[]'::jsonb) ? (select public.yth_team_id())
         when 'inbox' then id=(select public.yth_team_id())
