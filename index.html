@@ -277,6 +277,9 @@ tr.click:hover td{background:transparent;color:var(--accent)}
 .pick.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 input[type=time]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:8px 10px;min-height:38px}
 .shoot-when{white-space:nowrap}
+.today-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.today-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:500}
+.btn.big{min-height:44px;padding:10px 20px;font-size:15px;flex:none}
 
 /* ===== Chat and phone app ===== */
 .tabbar{display:none}
@@ -748,9 +751,9 @@ function TaskForm({task,defaults}){
 }
 
 /* ================= task detail ================= */
-function TaskDetail({id}){
+function TaskDetail({id,startMode}){
   const t0=S.tasks[id]; const [comment,setComment]=useState(''); const [sub,setSub]=useState({note:'',links:'',files:[]});
-  const [fb,setFb]=useState(''); const [blockR,setBlockR]=useState(''); const [mode,setMode]=useState(null); const [busy,setBusy]=useState(false);
+  const [fb,setFb]=useState(''); const [blockR,setBlockR]=useState(''); const [mode,setMode]=useState(startMode||null); const [busy,setBusy]=useState(false);
   if(!t0) return html`<${Modal} title="Task"><p class="muted">This task was deleted or you don't have access to it.</p><//>`;
   const t={...t0,id}; const mine=isMine(t); const admin=ui.isAdmin; const reviewer=canReview(t); const canWork=mine||admin;
   const lastSub=(t.submissions||[]).slice(-1)[0]; const people=peopleOf(t);
@@ -991,7 +994,11 @@ function MyWork(){
   const toReview=ui.isAdmin?[]:tasksArr().filter(t=>t.reviewerId===ui.myId&&t.status==='Ready for Review');
   const B=buildBookings(today(),getWeeks()[1].end); const days=[]; {let d=today(); while(days.length<7){ if(isWorkday(d)) days.push(d); d=addDays(d,1) }}
   const groups=[['Needs your action',sortTasks(T.filter(t=>t.status==='Needs Revision'||isOverdue(t)&&ACTIVE.has(t.status))),'Revisions requested or overdue'],['Due soon',sortTasks(T.filter(t=>dueSoon(t,3)&&ACTIVE.has(t.status)&&t.status!=='Needs Revision')),'Next 3 days'],['Ongoing',sortTasks(T.filter(t=>(t.status==='Ongoing'||t.status==='Blocked')&&!dueSoon(t,3)&&!isOverdue(t))),''],['To do',sortTasks(T.filter(t=>t.status==='To Do'&&!dueSoon(t,3)&&!isOverdue(t))),''],['Submitted for review',sortTasks(T.filter(t=>t.status==='Ready for Review')),''],['Completed',sortTasks(T.filter(t=>t.status==='Done')).reverse().slice(0,15),'Most recent']];
-  return html`<div class="panel"><div class="label">Your schedule</div><div class="daystrip">${days.map(d=>{const c=getCell(B,ui.myId,d); const s=dayStatus(c); return html`<div class=${'day '+AV[s].cls}><b>${fmtDay(d)}</b><span class="small">${s==='free'?'Free all day':s==='off'?c.off:`${freeH(c)}h free · `+cellItems(c).slice(0,2).join(', ')}</span></div>`})}</div></div>
+  const now=today(); const todayList=sortTasks(T.filter(t=>['To Do','Ongoing','Needs Revision'].includes(t.status)&&(isOverdue(t)||bookedDays(t).includes(now))));
+  const doneLabel=t=>t.needsReview!==false?(t.status==='Needs Revision'?'Resubmit':'Submit'):'Done';
+  return html`<div class="stack" style="gap:2px"><div class="row" style="gap:8px"><h2>Today</h2><span class="muted small">${todayList.length?plural(todayList.length,'task'):''}</span></div>
+      ${todayList.length?html`<div class="list">${todayList.map(t=>html`<div class="today-row"><button class="linkish today-t" onClick=${()=>openTask(t.id)}><b>${t.name}</b><span class="small muted">${pName(t.projectId)} · ${isOverdue(t)?html`<span class="due-over">overdue</span>`:'due '+fmtD(t.due)}${t.status==='Needs Revision'?' · revision requested':''}</span></button><button class="btn primary big" onClick=${()=>openModal(html`<${TaskDetail} id=${t.id} startMode="submit"/>`)}>${doneLabel(t)}</button></div>`)}</div>`:html`<p class="muted" style="margin:6px 0 0">Nothing for today. Your other work is below.</p>`}</div>
+    <div class="panel"><div class="label">Your schedule</div><div class="daystrip">${days.map(d=>{const c=getCell(B,ui.myId,d); const s=dayStatus(c); return html`<div class=${'day '+AV[s].cls}><b>${fmtDay(d)}</b><span class="small">${s==='free'?'Free all day':s==='off'?c.off:`${freeH(c)}h free · `+cellItems(c).slice(0,2).join(', ')}</span></div>`})}</div></div>
     ${(()=>{ const mineS=shootsArr().filter(x=>(x.crewIds||[]).includes(ui.myId)&&shootBooks(x)&&(x.endDate||x.date)>=today()).sort((a,b)=>String(a.date).localeCompare(String(b.date))); return mineS.length?html`<div class="stack" style="gap:8px"><div class="row" style="gap:8px"><h2>Your shoots</h2><span class="muted small">${mineS.length}</span></div><${ShootTable} list=${mineS}/></div>`:'' })()}
     ${toReview.length?html`<div class="panel" style="border-color:var(--orange)"><div class="panel-head"><h3>Waiting for your review</h3></div><${TaskTable} tasks=${toReview}/></div>`:''}
     ${!T.length?html`<${EmptyState} text="No tasks assigned to you yet."/>`:''}
